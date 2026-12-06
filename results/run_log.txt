@@ -1,0 +1,205 @@
+Mạng lưới: 11921 nút, 30433 cung
+{
+ "nodes": 11921,
+ "edges": 30433,
+ "km_oneway": 3471.5751555782676,
+ "km_by_class": {
+  "motorway": 76.66980087517211,
+  "primary": 370.0108277048029,
+  "residential": 2072.7029138372764,
+  "secondary": 270.7499465005945,
+  "tertiary": 564.7227784600401,
+  "trunk": 80.41490779053987,
+  "unclassified": 36.30398040984232
+ },
+ "n_by_class": {
+  "motorway": 103,
+  "primary": 2598,
+  "residential": 21247,
+  "secondary": 1809,
+  "tertiary": 4221,
+  "trunk": 291,
+  "unclassified": 164
+ },
+ "cap_by_class": {
+  "motorway": 3600.0,
+  "primary": 3600.0,
+  "residential": 900.0,
+  "secondary": 1800.0,
+  "tertiary": 1400.0,
+  "trunk": 5400.0,
+  "unclassified": 1400.0
+ },
+ "wards": 32,
+ "area_km2": 178.56005241923316,
+ "core_wards": [
+  "Phường Hoàn Kiếm",
+  "Phường Ba Đình",
+  "Phường Cửa Nam",
+  "Phường Hai Bà Trưng",
+  "Phường Văn Miếu - Quốc Tử Giám",
+  "Phường Ô Chợ Dừa",
+  "Phường Giảng Võ",
+  "Phường Ngọc Hà"
+ ],
+ "core_area_km2": 18.080196300331476,
+ "structures": 403,
+ "expandable_edges": 9022,
+ "price_src_share": {
+  "alley_vt2": 0.24774057581926745,
+  "street": 0.37607928897306797,
+  "zone_vt1": 0.14889144311719782,
+  "zone_vt2": 0.22728869209046687
+ },
+ "price_named_match": 0.7977246091530283,
+ "price_median_by_zone": {
+  "1": 243697000.0,
+  "2": 141276000.0,
+  "3": 94986000.0,
+  "6": 62535000.0
+ },
+ "price_rows": 2775
+}
+
+[S1] nguồn=228 đích=996  luồng cực đại = 92700 xcqđ/h, lát cắt: 36 cung, năng lực 92700
+                            cap       length
+street                                      
+Đường Hoàng Quốc Việt    7200.0   173.518201
+Đường Nguyễn Khoái       6800.0  1078.834688
+Đường Láng               5400.0   180.435767
+Phố Yên Lãng             5400.0    84.851605
+Đường Cầu Giấy           3600.0   157.860522
+Đường Vành đai 2         3600.0   599.347186
+Đường Nguyễn Khánh Toàn  3600.0   321.788219
+Phố Láng Hạ              3600.0    73.497596
+Đường Nguyễn Chí Thanh   3600.0    55.951508
+Phố Yên Phụ              3600.0   143.416863
+Đường Lạc Long Quân      3600.0   353.911949
+Cầu vượt Ngã tư Vọng     3600.0   658.311552
+Đường Giải Phóng         3600.0    65.583965
+Cầu vượt Ngã Tư Sở       3600.0   636.514804
+Đường Võ Chí Công        3600.0   157.426845
+   Dinic                        scipy (C)        v=  92700     0.034s
+   Edmonds-Karp                 scipy (C)        v=  92700     0.036s
+   Dinic                        tự cài (Python)  v=  92700     0.949s
+   Edmonds-Karp                 tự cài (Python)  v=  92700     0.792s
+   Preflow-push                 networkx         v=  92700     1.549s
+   Dinic                        networkx         v=  92700     3.432s
+   Boykov-Kolmogorov            networkx         v=  92700     0.341s
+   Edmonds-Karp                 networkx         v=  92700     2.412s
+
+[S2] nguồn=4112 đích=7581  luồng cực đại = 19200 xcqđ/h, lát cắt: 7 cung, năng lực 19200
+                               cap       length
+street                                         
+Cầu Thanh Trì               5400.0  3248.311551
+Cầu Vĩnh Tuy                5400.0  3317.395720
+Cầu Chương Dương            3200.0  2399.044525
+Cầu Vĩnh Tuy (Làn xe máy)   1800.0  3284.436838
+Đường xe máy Cầu Thanh Trì  1800.0  3362.406840
+Cầu Long Biên               1600.0  1889.149221
+   Dinic                        scipy (C)        v=  19200     0.005s
+   Edmonds-Karp                 scipy (C)        v=  19200     0.005s
+   Dinic                        tự cài (Python)  v=  19200     0.055s
+   Edmonds-Karp                 tự cài (Python)  v=  19200     0.047s
+   Preflow-push                 networkx         v=  19200     0.293s
+   Dinic                        networkx         v=  19200     0.234s
+   Boykov-Kolmogorov            networkx         v=  19200     0.174s
+   Edmonds-Karp                 networkx         v=  19200     0.141s
+
+[Phường -> lõi]
+                  ward  zone  maxflow  cut_edges  share_src  share_core  share_mid  share_struct  area_km2
+0      Phường Phúc Lợi     6    17400          7       0.00        0.09       0.91          0.69     10.27
+1     Phường Việt Hưng     6    17400          7       0.00        0.09       0.91          0.69     12.93
+2         Phường Bồ Đề     6    17400          7       0.00        0.09       0.91          0.69     12.69
+3     Phường Long Biên     6    19200          7       0.75        0.08       0.17          1.00     19.29
+23     Phường Lĩnh Nam     3    29200         14       0.32        0.00       0.68          0.29     10.78
+15    Phường Định Công     3    29700         17       0.00        0.00       1.00          0.18      5.32
+22   Phường Phú Thượng     3    29800         14       0.56        0.00       0.44          0.05      7.52
+14    Phường Hoàng Mai     3    31700         16       0.11        0.00       0.89          0.14      8.73
+21    Phường Xuân Đỉnh     3    38800         14       0.32        0.00       0.68          0.18      5.47
+16  Phường Khương Đình     3    39800         19       0.17        0.00       0.83          0.27      3.10
+13    Phường Vĩnh Hưng     3    41200         19       0.00        0.04       0.96          0.35      4.38
+11    Phường Tương Mai     3    45600         22       0.08        0.00       0.92          0.45      3.56
+12  Phường Phương Liệt     3    48500         17       0.28        0.00       0.72          0.11      3.25
+10     Phường Vĩnh Tuy     2    51200         19       0.36        0.05       0.58          0.27      2.32
+17   Phường Thanh Xuân     3    51200         19       0.18        0.00       0.82          0.47      3.25
+19     Phường Cầu Giấy     3    53100         22       0.06        0.00       0.94          0.16      3.93
+5      Phường Bạch Mai     2    65000         28       0.16        0.31       0.52          0.16      2.91
+18      Phường Yên Hòa     3    65300         26       0.02        0.00       0.98          0.24      4.13
+20     Phường Nghĩa Đô     3    66400         21       0.22        0.23       0.55          0.16      4.40
+8        Phường Tây Hồ     1    70900         31       0.48        0.29       0.23          0.04     10.54
+4      Phường Kim Liên     2    74200         23       0.19        0.20       0.61          0.22      2.42
+9       Phường Hồng Hà     2    85100         33       0.30        0.47       0.23          0.22     15.36
+7          Phường Láng     2    88300         24       0.36        0.39       0.25          0.19      1.86
+6       Phường Đống Đa     2   123600         36       0.30        0.37       0.33          0.01      2.06
+
+[S1] SSP tham số, mô hình B
+   v0=92700  vòng lặp=403  2.6s  cuối: B=20020.9, v=156100
+
+[S1] SSP tham số, mô hình A
+   v0=92700  vòng lặp=199  1.3s  cuối: B=14.0, v=129800
+   kiểm chứng B=1000: SSP 107259.7  LP 107259.7  (1.4s)
+   kiểm chứng B=2538: SSP 116414.6  LP 116414.6  (1.3s)
+   kiểm chứng B=7211: SSP 133216.9  LP 133216.9  (1.4s)
+   +5%: A -> 0.24 làn-km, 164 tỷ | B -> 0.25 làn-km, 151 tỷ
+   +10%: A -> 0.78 làn-km, 532 tỷ | B -> 0.99 làn-km, 434 tỷ
+   +20%: A -> 3.57 làn-km, 2107 tỷ | B -> 5.30 làn-km, 1542 tỷ
+   +30%: A -> 7.95 làn-km, 4543 tỷ | B -> 9.75 làn-km, 3490 tỷ
+   +40%: A -> 13.95 làn-km, 7017 tỷ | B -> 15.34 làn-km, 6010 tỷ
+
+[S2] SSP tham số, mô hình B
+   v0=19200  vòng lặp=7  0.0s  cuối: B=13697.3, v=45800
+
+[S2] SSP tham số, mô hình A
+   v0=19200  vòng lặp=6  0.0s  cuối: B=31.2, v=40400
+   kiểm chứng B=1000: SSP 26369.3  LP 26369.3  (0.9s)
+   kiểm chứng B=5000: SSP 38311.8  LP 38311.8  (0.9s)
+   kiểm chứng B=10000: SSP 43299.1  LP 43299.1  (0.9s)
+   +25%: A -> 3.32 làn-km, 608 tỷ | B -> 3.32 làn-km, 608 tỷ
+   +50%: A -> 9.85 làn-km, 1803 tỷ | B -> 9.85 làn-km, 1803 tỷ
+   +75%: A -> 18.60 làn-km, 3404 tỷ | B -> 18.60 làn-km, 3404 tỷ
+   +100%: A -> 27.49 làn-km, 5030 tỷ | B -> 27.49 làn-km, 5030 tỷ
+
+[S2] MILP số làn nguyên, B = 2538 tỷ
+   v=29800 (LP 31011), 4 cung, 2487 tỷ, 9s, Optimization terminated successfully. (HiGHS Status 7: Optimal)
+                            lanes    dcap  cost_bil  gpmb_bil  length
+street                                                               
+Cầu Chương Dương              3.0  5200.0     662.3       0.0  2399.0
+Đường xe máy Cầu Thanh Trì    2.0  3600.0    1230.6       0.0  3362.4
+Cầu Thanh Trì                 1.0  1800.0     594.4       0.0  3248.3
+
+[S1] MILP số làn nguyên, B = 2000 tỷ
+   v=110900 (LP 113776), 25 cung, 1981 tỷ, 61s, Optimization terminated successfully. (HiGHS Status 7: Optimal)
+                                           lanes    dcap  cost_bil  gpmb_bil  length
+street                                                                              
+Cầu vượt Nguyễn Chí Thanh - Trần Duy Hưng    3.0  5200.0     122.4      33.8   557.4
+Đường Nguyễn Khoái                           3.0  5400.0     447.8     420.5   828.0
+Đường Nguyễn Khang                           3.0  4800.0     180.6     170.5   280.1
+Vòng xoay Cầu Chương Dương                   2.0  3600.0      12.3       0.0    33.7
+Cầu Chương Dương                             2.0  3600.0     446.6       0.0  1220.3
+Đường Nguyễn Khánh Toàn                      2.0  3600.0      28.7       0.0    78.5
+Đường Giải Phóng                             2.0  3600.0      84.6      81.6   143.4
+Ngõ 251 Nguyễn Khang                         2.0  3200.0      17.1      15.4    38.5
+Cầu Giấy                                     2.0  3600.0      26.8       0.0    73.1
+Phố Vũ Phạm Hàm                              2.0  3400.0      70.8      67.8   145.1
+Phố Minh Khai                                2.0  3400.0     114.7     111.3   162.5
+Đường Trần Duy Hưng                          1.0  1800.0      24.5      23.7    37.1
+
+[S1] MILP số làn nguyên, B = 7211 tỷ
+   v=129300 (LP 133217), 73 cung, 7210 tỷ, 300s, Time limit reached. (HiGHS Status 13: Time limit reached)
+                                           lanes     dcap  cost_bil  gpmb_bil  length
+street                                                                               
+Phố Yên Lãng                                10.0  18000.0     714.3     688.2   621.5
+Đường Hoàng Quốc Việt                       10.0  18000.0     863.3     830.1   791.0
+Đường Nguyễn Khánh Toàn                      8.0  14400.0     893.4     829.1   924.1
+Cầu vượt Nguyễn Chí Thanh - Trần Duy Hưng    6.0  10400.0     244.7      67.5   557.4
+Phố Nguyễn Thị Định                          6.0   9600.0     161.7     153.3   305.9
+Đường Nguyễn Khoái                           5.0   9000.0     609.2     572.0   941.5
+Phố Vũ Phạm Hàm                              5.0   8200.0     284.8     272.5   470.1
+Đường Cầu Giấy                               5.0   9000.0     500.0     484.1   547.8
+(đường không tên)                            4.0   6800.0      35.3      31.9   122.8
+Đường Nguyễn Khang                           4.0   6400.0     211.0     199.2   280.1
+Đường Lĩnh Nam                               4.0   6400.0      58.4      53.7   225.5
+Đường Trần Duy Hưng                          3.0   5400.0     121.4     117.5   146.8
+
+Đã lưu C:\Workspace\DisOpt\results\results.json và edge_results.pkl

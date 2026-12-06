@@ -1,0 +1,1132 @@
+\documentclass[10pt]{beamer}
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{mathtools}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usetheme{CambridgeUS}
+\usecolortheme{dolphin}
+
+% set colors (giống slide mẫu SPMM26)
+\definecolor{myNewColorA}{RGB}{120, 0, 0}
+\definecolor{myNewColorB}{RGB}{160, 30, 30}
+\definecolor{myNewColorC}{RGB}{220, 130, 130}
+\setbeamercolor*{palette primary}{bg=myNewColorC}
+\setbeamercolor*{palette secondary}{bg=myNewColorB, fg = white}
+\setbeamercolor*{palette tertiary}{bg=myNewColorA, fg = white}
+\setbeamercolor*{titlelike}{fg=myNewColorA}
+\setbeamercolor*{title}{bg=myNewColorA, fg = white}
+\setbeamercolor*{item}{fg=myNewColorA}
+\setbeamercolor*{caption name}{fg=myNewColorA}
+\setbeamercolor{block title}{bg=myNewColorA, fg=white}
+\setbeamercolor{block body}{bg=myNewColorC!5, fg=black}
+\usefonttheme{professionalfonts}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\graphicspath{{./figures/}}
+%------------------------------------------------------------
+% THÔNG TIN NHÓM: sửa tại đây
+\newcommand{\MonHoc}{Tối ưu rời rạc}
+\newcommand{\TenNhom}{Họ và tên thành viên 1 \quad$\cdot$\quad Họ và tên thành viên 2}
+\newcommand{\TenNhomNgan}{Nhóm \ldots}
+\newcommand{\Nganh}{Ngành / Lớp \ldots}
+\newcommand{\NgayBC}{Hà Nội, tháng 12/2026}
+%------------------------------------------------------------
+\newcommand{\xc}{xcqđ/h}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\titlegraphic{
+\includegraphics[height=0.75cm]{./HUS.png}\hspace{0.25cm}
+\includegraphics[height=0.75cm]{./TCT.png}
+}
+
+\setbeamerfont{title}{size=\large}
+\setbeamerfont{subtitle}{size=\small}
+\setbeamerfont{author}{size=\small}
+\setbeamerfont{date}{size=\small}
+\setbeamerfont{institute}{size=\small}
+
+\title[Luồng cực đại \& giao thông Hà Nội]{Áp dụng luồng cực đại trong xác định nút thắt cổ chai và tối ưu kế hoạch mở rộng mạng lưới giao thông trung tâm Hà Nội}
+\subtitle{\MonHoc}
+\author[\TenNhomNgan]{\TenNhom}
+\institute[]{
+Trường Đại học Khoa học Tự nhiên, ĐHQG Hà Nội
+
+Khoa Toán -- Cơ -- Tin học
+}
+\date[\NgayBC]{\NgayBC}
+
+%------------------------------------------------------------
+\newcommand{\coverpage}[2]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \begin{scope}[shift={(current page.south west)}]
+      \foreach \y in {0, 9.4} {
+        \fill[myNewColorA] (0, \y) rectangle (6.4, \y + 0.2);
+        \fill[myNewColorC] (6.4, \y) rectangle (12.8, \y + 0.2);
+      }
+      \node[anchor=west] at (0.6, 8.6) {\includegraphics[height=0.75cm]{./HUS.png}};
+      \node[anchor=east] at (12.2, 8.6) {\includegraphics[height=0.75cm]{./TCT.png}};
+      \node[align=center] at (6.4, 8.6) {%
+        {\footnotesize\bfseries\color{myNewColorA} Trường Đại học Khoa học Tự nhiên, ĐHQG Hà Nội}\\[1pt]
+        {\scriptsize\color{black!65} Khoa Toán -- Cơ -- Tin học}};
+      \draw[myNewColorC, line width=0.6pt] (0.6, 7.95) -- (12.2, 7.95);
+      \fill[myNewColorA] (0, 4.2) rectangle (12.8, 7.3);
+      \foreach \w in {1.2, 3.0, 4.8}
+        \draw[white, opacity=0.15, line width=1pt] plot[domain=0:12.8, samples=120, smooth]
+          (\x, {4.2 + 2.5/(1 + exp(min(9, (abs(\x - 6.4) - \w)/0.35)))});
+      \node[align=center, text=white] at (6.4, 5.75) {#1};
+      \node[align=center, anchor=north] at (6.4, 3.75) {#2};
+    \end{scope}
+  \end{tikzpicture}%
+}
+
+%------------------------------------------------------------
+\AtBeginSection[]{
+  \begin{frame}
+  \vfill
+  \centering
+  \begin{beamercolorbox}[sep=8pt,center,shadow=true,rounded=true]{title}
+    \usebeamerfont{title}\insertsectionhead\par%
+  \end{beamercolorbox}
+  \vfill
+  \end{frame}
+}
+%------------------------------------------------------------
+\begin{document}
+
+{\setbeamertemplate{navigation symbols}{}
+\begin{frame}[plain]
+  \coverpage{%
+    {\scriptsize\color{myNewColorC!60!white} \MonHoc}\\[6pt]
+    {\large\bfseries Áp dụng luồng cực đại trong xác định}\\[3pt]
+    {\large\bfseries nút thắt cổ chai và tối ưu kế hoạch mở rộng}\\[3pt]
+    {\large\bfseries mạng lưới giao thông trung tâm Hà Nội}%
+  }{%
+    {\normalsize\bfseries \TenNhom}\\[3pt]
+    {\small\color{black!65} \Nganh}\\[12pt]
+    {\small\color{myNewColorB} \NgayBC}%
+  }
+\end{frame}
+}
+\begin{frame}
+\frametitle{Nội dung}
+\addtobeamertemplate{section in toc}{\vspace{8pt}}{}
+\addtobeamertemplate{subsection in toc}{\vspace{3pt}}{}
+\begin{columns}[t]
+  \begin{column}{0.5\textwidth}
+    \tableofcontents[sections={1-4}]
+  \end{column}
+  \begin{column}{0.44\textwidth}
+    \tableofcontents[sections={5-8}]
+  \end{column}
+\end{columns}
+\end{frame}
+%------------------------------------------------------------
+\section{Giới thiệu}
+    \begin{frame}{1. Giới thiệu}{Đặt vấn đề}
+      \begin{block}{Giao thông trung tâm Hà Nội}
+          \begin{itemize}
+              \item Lõi trung tâm (8 phường, 18 km$^2$) nhận dòng xe từ các trục hướng tâm và từ các cầu qua sông Hồng.
+              \item Tổng lưu lượng có thể vào trung tâm bị giới hạn bởi một số đoạn đường, cầu vượt, cầu: các \textbf{nút thắt cổ chai}.
+              \item Mở rộng đường rất đắt: giá đất ở vị trí 1 năm 2026 tới $702$ triệu đ/m$^2$ (Trần Hưng Đạo, Bà Triệu). Vành đai 1, đoạn Hoàng Cầu -- Voi Phục (2,27 km): 7.211 tỷ đồng, trong đó xây dựng chỉ 627 tỷ.
+          \end{itemize}
+      \end{block}
+      \begin{alertblock}{Câu hỏi}
+          \begin{enumerate}
+              \item Nút thắt cổ chai của mạng lưới nằm ở đâu?
+              \item Với ngân sách $B$, nên mở rộng những đoạn nào để khả năng thông qua tăng nhiều nhất?
+              \item Kế hoạch thay đổi thế nào khi tính cả chi phí giải phóng mặt bằng (GPMB)?
+          \end{enumerate}
+      \end{alertblock}
+    \end{frame}
+
+    \begin{frame}{1. Giới thiệu}{Ý tưởng}
+      \begin{block}{Ý tưởng}
+          Mạng đường phố là một \textbf{mạng luồng}: năng lực của mỗi đoạn đường là số xe tối đa đi qua trong một giờ. Lát cắt cực tiểu chỉ ra nút thắt; bài toán ngân sách của Fulkerson (1959) chỉ ra nên mở rộng ở đâu.
+      \end{block}
+      \vspace{0.2cm}
+      \begin{center}
+        \begin{tikzpicture}[
+            box/.style={draw=myNewColorA, fill=myNewColorC!20, rounded corners,
+                        align=center, minimum height=1.05cm, text width=2.05cm, font=\scriptsize},
+            arr/.style={->, thick, myNewColorA}]
+          \node[box] (a1) at (0, 0.85)   {Bản đồ OSM\\(mạng đường thật)};
+          \node[box] (a2) at (2.75, 0.85) {Đồ thị có hướng,\\năng lực $c_e$\\(TCVN 13592)};
+          \node[box] (a3) at (5.5, 0.85)  {Luồng cực đại /\\lát cắt cực tiểu};
+          \node[box, fill=myNewColorC!45] (a4) at (8.25, 0.85) {\textbf{Nút thắt}\\\textbf{cổ chai}};
+          \node[box] (b1) at (0, -0.85)   {Bảng giá đất 2026\\+ đơn giá xây dựng};
+          \node[box] (b2) at (2.75, -0.85) {Chi phí mở rộng\\từng đoạn đường};
+          \node[box] (b3) at (5.5, -0.85)  {Bài toán ngân sách\\Fulkerson (1959)};
+          \node[box, fill=myNewColorC!45] (b4) at (8.25, -0.85) {\textbf{Kế hoạch mở}\\\textbf{rộng tối ưu}};
+          \draw[arr] (a1) -- (a2); \draw[arr] (a2) -- (a3); \draw[arr] (a3) -- (a4);
+          \draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3); \draw[arr] (b3) -- (b4);
+          \draw[arr] (a2.south east) -- (b3.north west);
+        \end{tikzpicture}
+      \end{center}
+    \end{frame}
+
+\section{Mục tiêu nghiên cứu}
+    \begin{frame}{2. Mục tiêu nghiên cứu}
+      \begin{block}{Mục tiêu}
+          Tìm \textbf{nút thắt} và lập \textbf{kế hoạch mở rộng tối ưu} cho mạng đường nội thành Hà Nội, với dữ liệu thật.
+      \end{block}
+      \vspace{0.3cm}
+      \begin{center}
+        \begin{tikzpicture}[
+            card/.style={draw=myNewColorA, fill=myNewColorC!12, rounded corners=3pt,
+                         minimum width=2.25cm, minimum height=3cm},
+            head/.style={fill=myNewColorA, text=white, rounded corners=3pt,
+                         minimum width=2.25cm, minimum height=0.5cm, font=\small\bfseries},
+            note/.style={font=\scriptsize, align=center, text width=2.15cm},
+            flow/.style={->, very thick, myNewColorB}]
+          \foreach \i/\n/\name in {0/1/Dữ liệu, 1/2/Nút thắt, 2/3/Mở rộng, 3/4/Kế hoạch} {
+            \node[card] (c\i) at (2.8*\i, 0) {};
+            \node[head, anchor=north] at (c\i.north) {\n.\ \name};
+          }
+          \foreach \i/\j in {0/1, 1/2, 2/3}
+            \draw[flow] (c\i.east) -- (c\j.west);
+
+          % 1. dữ liệu: mạng đường
+          \begin{scope}[shift={(0, 0.2)}]
+            \draw[myNewColorC, line width=0.6pt] (-0.75,0.45) -- (0.7,0.55) (-0.75,-0.35) -- (0.7,-0.25)
+                  (-0.55,0.6) -- (-0.45,-0.6) (0.45,0.6) -- (0.5,-0.6);
+            \draw[myNewColorB, line width=1.8pt] (-0.8,0.05) -- (0.8,0.15);
+            \draw[myNewColorB, line width=1.1pt] (0.0,0.65) -- (-0.05,-0.6);
+            \foreach \p in {(-0.5,0.08), (0,0.11), (0.48,0.13), (-0.03,0.5), (-0.03,-0.32)}
+              \fill[myNewColorA] \p circle (1.6pt);
+          \end{scope}
+          \node[note] at (0, -1.05) {OSM, TCVN 13592,\\ bảng giá đất 2026};
+
+          % 2. nút thắt: lát cắt
+          \begin{scope}[shift={(2.8, 0.2)}]
+            \draw[->, myNewColorB, thick] (-0.6,0.4) -- (0.6,0.4);
+            \draw[->, myNewColorB, thick] (-0.6,0.4) -- (0.6,-0.3);
+            \draw[->, myNewColorB, thick] (-0.6,-0.3) -- (0.6,-0.3);
+            \fill[myNewColorA] (-0.6,0.4) circle (2.6pt) (-0.6,-0.3) circle (2.6pt);
+            \filldraw[fill=white, draw=myNewColorA] (0.6,0.4) circle (2.6pt) (0.6,-0.3) circle (2.6pt);
+            \draw[myNewColorA, dashed, very thick] (0.0,0.7) .. controls (0.15,0.05) .. (0.0,-0.6);
+          \end{scope}
+          \node[note] at (2.8, -1.05) {Max-flow = min-cut\\ $\Rightarrow$ nút thắt};
+
+          % 3. mở rộng: đường cong v(B)
+          \begin{scope}[shift={(5.6, 0.2)}]
+            \draw[->, gray] (-0.8,-0.6) -- (0.85,-0.6) node[right, font=\tiny, black] {$B$};
+            \draw[->, gray] (-0.8,-0.6) -- (-0.8,0.65) node[above, font=\tiny, black] {$v$};
+            \draw[thick, myNewColorA] (-0.8,-0.35) -- (-0.45,0.08) -- (0.0,0.33) -- (0.75,0.48);
+            \foreach \p in {(-0.45,0.08), (0.0,0.33)} \fill[myNewColorA] \p circle (1.6pt);
+          \end{scope}
+          \node[note] at (5.6, -1.05) {Fulkerson 1959:\\ đường cong $v(B)$};
+
+          % 4. kế hoạch: A vs B
+          \begin{scope}[shift={(8.4, 0.2)}]
+            \draw[gray] (-0.75,-0.6) -- (0.75,-0.6);
+            \fill[myNewColorC] (-0.5,-0.6) rectangle (-0.1,0.5);
+            \fill[myNewColorA] (0.1,-0.6) rectangle (0.5,0.1);
+            \node[font=\tiny] at (-0.3,0.62) {A};
+            \node[font=\tiny] at (0.3,0.22) {B};
+          \end{scope}
+          \node[note] at (8.4, -1.05) {MILP số làn nguyên,\\ chi phí A và B};
+        \end{tikzpicture}
+      \end{center}
+    \end{frame}
+
+    \begin{frame}{2. Mục tiêu nghiên cứu}{Các kịch bản phân tích}
+      \begin{block}{S1: Cửa ngõ $\to$ lõi trung tâm}
+          \small
+          Nguồn: 228 nút ở biên vùng nghiên cứu (nơi đường đi vào vùng). \\
+          Đích: 996 nút trong 8 phường lõi (Hoàn Kiếm, Ba Đình, Cửa Nam, Hai Bà Trưng, Văn Miếu -- Quốc Tử Giám, Ô Chợ Dừa, Giảng Võ, Ngọc Hà).
+      \end{block}
+      \begin{block}{S2: Bờ đông $\to$ bờ tây sông Hồng}
+          \small
+          Nguồn: 4.112 nút ở Long Biên, Bồ Đề, Phúc Lợi, Việt Hưng. \quad Đích: 7.581 nút ở bờ tây.
+      \end{block}
+      \begin{block}{Từng phường $\to$ lõi}
+          \small
+          24 phường ngoài lõi, mỗi phường một bài toán luồng cực đại.
+      \end{block}
+      \begin{alertblock}{Ý nghĩa của luồng cực đại}
+          \small
+          Số xe con quy đổi tối đa mỗi giờ (\xc) có thể đi từ nguồn tới đích khi mọi đoạn đường chạy hết năng lực: thước đo \textbf{năng lực hạ tầng}, không phải lưu lượng thực tế.
+      \end{alertblock}
+    \end{frame}
+
+\section{Tổng quan tài liệu}
+  \subsection{Luồng cực đại}
+    \begin{frame}{3. Tổng quan tài liệu}{Lịch sử bài toán luồng cực đại}
+      \begin{block}{Từ mạng đường sắt tới thuật toán \hfill [8], [9]}
+          \begin{itemize}
+              \item \textbf{1955:} Harris và Ross (RAND) đánh giá năng lực mạng đường sắt Liên Xô -- Đông Âu và tìm ``nút thắt'' của nó: chính là bài toán lát cắt cực tiểu.
+              \item \textbf{1956:} Ford và Fulkerson [1]: định lý luồng cực đại -- lát cắt cực tiểu, thuật toán đường tăng luồng.
+              \item \textbf{1959:} Fulkerson [2]: tăng năng lực mạng với ngân sách cho trước (bài toán ngân sách tham số).
+              \item \textbf{1970, 1972:} Dinic [5]; Edmonds và Karp [4]: thuật toán thời gian đa thức.
+              \item \textbf{1988:} Goldberg và Tarjan [6]: thuật toán đẩy -- gán nhãn (push--relabel).
+              \item \textbf{2004:} Boykov và Kolmogorov [7]: thuật toán nhanh cho đồ thị lớn trong thị giác máy tính.
+          \end{itemize}
+      \end{block}
+    \end{frame}
+
+    \begin{frame}{3. Tổng quan tài liệu}{Các thuật toán luồng cực đại}
+      \begin{center}
+        \small
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{l l c}
+          \hline
+          \textbf{Thuật toán} & \textbf{Ý tưởng} & \textbf{Độ phức tạp} \\
+          \hline
+          Ford--Fulkerson (1956) & đường tăng luồng bất kỳ & $O(E\,v^*)$ \\
+          Edmonds--Karp (1972) & đường tăng ngắn nhất (BFS) & $O(VE^2)$ \\
+          Dinic (1970) & đồ thị mức + luồng chặn & $O(V^2E)$ \\
+          Push--relabel (1988) & tiền luồng, đẩy và gán nhãn lại & $O(V^3)$ (FIFO) \\
+          Boykov--Kolmogorov (2004) & hai cây tìm kiếm, dùng lại cây & nhanh trong thực tế \\
+          \hline
+        \end{tabular}
+      \end{center}
+      {\small $V$: số nút, $E$: số cung, $v^*$: giá trị luồng cực đại (năng lực nguyên).}
+      \begin{block}{Trong đề tài}
+          \begin{itemize}
+            \item Tự cài đặt Edmonds--Karp và Dinic bằng Python.
+            \item So sánh với SciPy (viết bằng C) và NetworkX trên mạng đường Hà Nội.
+          \end{itemize}
+      \end{block}
+    \end{frame}
+
+  \subsection{Bài toán mở rộng mạng}
+    \begin{frame}{3. Tổng quan tài liệu}{Fulkerson (1959): Bài toán ngân sách tham số}
+      \begin{block}{Bài báo \hfill [2]}
+          D. R. Fulkerson, ``Increasing the Capacity of a Network: the Parametric Budget Problem,'' \textit{Management Science} 5(4): 472--483, 1959.
+      \end{block}
+      \begin{block}{Bài toán}
+          \begin{itemize}
+            \item Mỗi cung $e$ có năng lực $c_e$; tăng năng lực thêm $y_e$ đơn vị tốn $a_e\,y_e$.
+            \item Với ngân sách $B$, chọn $y$ để luồng cực đại lớn nhất.
+            \item \textbf{Tham số}: giải cho mọi giá trị $B \ge 0$, tức là tìm cả đường cong $v(B)$.
+          \end{itemize}
+      \end{block}
+      \begin{block}{Kết quả chính}
+          Đưa về bài toán \textbf{luồng chi phí cực tiểu}: chi phí nhỏ nhất để đạt luồng $v$ là hàm lồi, tuyến tính từng khúc theo $v$. Toàn bộ đường cong được tìm bằng một thuật toán gán nhãn kiểu Ford--Fulkerson.
+      \end{block}
+    \end{frame}
+
+    \begin{frame}{3. Tổng quan tài liệu}{Dữ liệu bản đồ và thiết kế mạng giao thông}
+      \begin{block}{OSMnx (Boeing, 2017) \hfill [3]}
+          \small
+          G. Boeing, ``OSMnx: New Methods for Acquiring, Constructing, Analyzing, and Visualizing Complex Street Networks,'' \textit{Computers, Environment and Urban Systems} 65: 126--139, 2017.
+          \begin{itemize}
+            \item Tải mạng đường phố từ OpenStreetMap trong một đa giác bất kỳ.
+            \item Đơn giản hóa topology (chỉ giữ nút giao, điểm cuối); gộp nút giao phức tạp.
+          \end{itemize}
+      \end{block}
+      \begin{block}{Bài toán thiết kế mạng đường (Yang và Bell, 1998) \hfill [11]}
+          \small
+          Thường là bài toán hai cấp: nhà quy hoạch chọn mở rộng, người tham gia giao thông chọn tuyến (cân bằng người dùng). Bài toán khó, cần ma trận nhu cầu đi lại (OD).
+      \end{block}
+      \begin{alertblock}{Trong đề tài}
+          \small
+          Mô hình luồng cực đại một cấp: không cần dữ liệu OD, giải được chính xác, đo \textbf{năng lực hạ tầng}.
+      \end{alertblock}
+    \end{frame}
+
+\section{Phương pháp nghiên cứu}
+  \subsection{Luồng cực đại và lát cắt cực tiểu}
+    \begin{frame}{4. Phương pháp nghiên cứu}{Mô hình mạng}
+      \begin{columns}[c]
+        \begin{column}{0.5\textwidth}
+          \begin{block}{Đồ thị có hướng $G = (V, E)$}
+              \begin{itemize}
+                \item $V$: nút giao (các nút cách nhau $\le 12$ m được gộp làm một).
+                \item $E$: đoạn đường giữa hai nút giao; mỗi chiều xe chạy là một cung.
+                \item Năng lực (\xc):
+                $$ c_e = n_e \cdot q_e, $$
+                $n_e$: số làn mỗi chiều, \\ $q_e$: năng lực một làn.
+                \item Siêu nguồn $S$, siêu đích $T$ nối với các nút nguồn, nút đích bằng cung năng lực $\infty$.
+              \end{itemize}
+          \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+          \begin{center}
+            \begin{tikzpicture}[scale=0.85,
+                nd/.style={circle, draw=myNewColorA, fill=myNewColorC!35, inner sep=0pt, minimum size=11pt},
+                st/.style={circle, fill=myNewColorA, text=white, inner sep=0pt, minimum size=15pt, font=\scriptsize\bfseries},
+                ar/.style={->, thick, myNewColorB},
+                inf/.style={->, gray, dashed},
+                lb/.style={font=\tiny, fill=white, inner sep=1pt}]
+              \node[st] (S) at (0, 1.5) {$S$};
+              \node[nd] (s1) at (1.3, 2.7) {};
+              \node[nd] (s2) at (1.3, 1.5) {};
+              \node[nd] (s3) at (1.3, 0.3) {};
+              \node[nd, fill=white] (a) at (2.8, 2.2) {};
+              \node[nd, fill=white] (b) at (2.8, 0.8) {};
+              \node[nd] (t1) at (4.3, 2.2) {};
+              \node[nd] (t2) at (4.3, 0.8) {};
+              \node[st] (T) at (5.6, 1.5) {$T$};
+              \foreach \x in {s1, s2, s3} \draw[inf] (S) -- (\x);
+              \foreach \x in {t1, t2} \draw[inf] (\x) -- (T);
+              \draw[ar] (s1) -- node[lb, above] {3.600} (a);
+              \draw[ar] (s2) -- (a);
+              \draw[ar] (s2) -- (b);
+              \draw[ar] (s3) -- node[lb, below] {1.800} (b);
+              \draw[ar] (a) -- node[lb, above, pos=0.3] {1.400} (t1);
+              \draw[ar] (a) -- (t2);
+              \draw[ar] (b) -- node[lb, below, pos=0.3] {900} (t2);
+              \draw[myNewColorA, dashed, very thick] (3.75, 3.0) .. controls (3.95, 1.5) .. (3.75, 0.0);
+              \node[font=\tiny, myNewColorA, align=center] at (3.85, -0.35) {lát cắt};
+              \node[font=\tiny, align=center] at (1.3, 3.25) {nguồn};
+              \node[font=\tiny, align=center] at (4.3, 2.75) {đích};
+              \node[font=\tiny, gray] at (0.45, 2.45) {$\infty$};
+            \end{tikzpicture}
+          \end{center}
+        \end{column}
+      \end{columns}
+    \end{frame}
+
+    \begin{frame}{4. Phương pháp nghiên cứu}{Bài toán luồng cực đại}
+      \begin{block}{Quy hoạch tuyến tính}
+          $$
+          \begin{aligned}
+          \max\quad & v \\
+          \text{với}\quad & \sum_{e \in \delta^+(i)} x_e - \sum_{e \in \delta^-(i)} x_e =
+            \begin{cases} v, & i = S,\\ -v, & i = T,\\ 0, & i \ne S, T, \end{cases} \\
+          & 0 \le x_e \le c_e, \qquad e \in E.
+          \end{aligned}
+          $$
+      \end{block}
+      \begin{block}{Định lý luồng cực đại -- lát cắt cực tiểu (Ford--Fulkerson, 1956) \hfill [1]}
+          $$
+          \max v \;=\; \min_{X \ni S,\; T \notin X} c\big(\delta^+(X)\big),
+          \qquad c\big(\delta^+(X)\big) = \sum_{\substack{e = (i,j)\\ i \in X,\; j \notin X}} c_e .
+          $$
+          Khi thuật toán dừng, $X = \{$nút đến được từ $S$ trong đồ thị dư$\}$ là lát cắt cực tiểu: các cung của $\delta^+(X)$ là \textbf{nút thắt cổ chai}.
+      \end{block}
+    \end{frame}
+
+    \begin{frame}{4. Phương pháp nghiên cứu}{Thuật toán Edmonds--Karp và Dinic}
+      \begin{columns}[t]
+        \begin{column}{0.49\textwidth}
+          \begin{block}{Edmonds--Karp \hfill $O(VE^2)$}
+              \footnotesize
+              \begin{enumerate}
+                \item $x \leftarrow 0$.
+                \item BFS trên đồ thị dư $G_x$: tìm đường $S \to T$ có \textbf{ít cung nhất} $P$.
+                \item Nếu không có $P$: dừng.
+                \item $\delta \leftarrow \min_{e \in P}$ năng lực dư của $e$.
+                \item Tăng luồng $\delta$ dọc $P$; quay lại bước 2.
+              \end{enumerate}
+          \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+          \begin{block}{Dinic \hfill $O(V^2E)$}
+              \footnotesize
+              \begin{enumerate}
+                \item $x \leftarrow 0$.
+                \item BFS trên $G_x$: gán mức $\ell(i)$ = khoảng cách (số cung) từ $S$.
+                \item Nếu $T$ không đến được: dừng.
+                \item DFS chỉ theo cung $\ell(j) = \ell(i) + 1$, con trỏ cung hiện tại: tìm \textbf{luồng chặn}.
+                \item Cộng luồng chặn vào $x$; quay lại bước 2.
+              \end{enumerate}
+          \end{block}
+        \end{column}
+      \end{columns}
+      \begin{block}{Đồ thị dư $G_x$}
+          \small
+          Mỗi cung $e = (i, j)$ cho cung thuận $(i, j)$ với năng lực dư $c_e - x_e$ và cung ngược $(j, i)$ với năng lực dư $x_e$. Lưu trong mảng: cung $2k$ thuận, cung $2k+1$ ngược.
+      \end{block}
+    \end{frame}
+
+  \subsection{Bài toán mở rộng có ngân sách}
+    \begin{frame}{4. Phương pháp nghiên cứu}{Bài toán ngân sách (Fulkerson, 1959)}
+      \begin{block}{Quy hoạch tuyến tính}
+          $$
+          \begin{aligned}
+          \max\quad & v \\
+          \text{với}\quad & \text{bảo toàn luồng tại mọi nút (như trên)},\\
+          & 0 \le x_e \le c_e + y_e, \qquad 0 \le y_e \le u_e, \\
+          & \textstyle\sum_{e} a_e\, y_e \le B .
+          \end{aligned}
+          $$
+      \end{block}
+      \begin{block}{Tham số}
+          \small
+          \renewcommand{\arraystretch}{1.25}
+          \begin{tabular}{@{}l l@{}}
+            $y_e$ & năng lực thêm trên cung $e$ (\xc) \\
+            $u_e = m_e\, q_e$ & thêm tối đa $m_e = 2$ làn mỗi chiều \\
+            $a_e = K_e / q_e$ & chi phí cho 1 \xc{} thêm; $K_e$: chi phí thêm 1 làn trên cung $e$ \\
+            $B$ & ngân sách (tỷ đồng) \\
+          \end{tabular}
+      \end{block}
+      {\small Chỉ mở rộng đường cấp motorway, trunk, primary, secondary, tertiary (9.022 cung). Cầu mới (Trần Hưng Đạo) là cung ứng viên có $c_e = 0$, $u_e = 3 \times 1.800$.}
+    \end{frame}
+
+    \begin{frame}{4. Phương pháp nghiên cứu}{Đưa về luồng chi phí cực tiểu}
+      \begin{block}{Tách mỗi cung thành hai cung song song}
+          \begin{center}
+            \begin{tikzpicture}[
+                nd/.style={circle, draw=myNewColorA, fill=myNewColorC!35, inner sep=1pt, minimum size=16pt, font=\small},
+                ar/.style={->, thick, myNewColorB}, lb/.style={font=\scriptsize}]
+              \node[nd] (i) at (0,0) {$i$};
+              \node[nd] (j) at (2.8,0) {$j$};
+              \draw[ar] (i) -- node[lb, above] {$c_e + y_e$} node[lb, below, align=center] {$y_e \le u_e$,\\ giá $a_e$} (j);
+              \node[font=\Large, myNewColorA] at (3.9, 0) {$\Longrightarrow$};
+              \node[nd] (i2) at (5.0,0) {$i$};
+              \node[nd] (j2) at (7.8,0) {$j$};
+              \draw[ar] (i2) to[bend left=35] node[lb, above] {$(c_e,\ 0)$} (j2);
+              \draw[ar] (i2) to[bend right=35] node[lb, below] {$(u_e,\ a_e)$} (j2);
+              \node[lb, gray, anchor=west, align=left] at (8.15, 0) {(năng lực,\\ chi phí\\ đơn vị)};
+            \end{tikzpicture}
+          \end{center}
+      \end{block}
+      \begin{block}{Đường cong chi phí}
+          $C(v)$ = chi phí nhỏ nhất của luồng giá trị $v$ trên mạng đã tách (luồng chi phí cực tiểu). Khi đó $v(B) = \max\{ v : C(v) \le B \}$.
+          \begin{itemize}
+            \item $C(v)$ lồi, tuyến tính từng khúc $\Rightarrow$ $v(B)$ lõm: \textbf{lợi ích biên giảm dần}.
+            \item Độ dốc của $C(v)$ = \textbf{chi phí biên} (tỷ đồng cho 1 \xc{} thêm).
+          \end{itemize}
+      \end{block}
+    \end{frame}
+
+    \begin{frame}{4. Phương pháp nghiên cứu}{Thuật toán đường đi ngắn nhất liên tiếp (SSP) \hfill [10]}
+      \begin{block}{SSP tham số theo ngân sách}
+          \footnotesize
+          \begin{enumerate}
+            \setcounter{enumi}{-1}
+            \item $x \leftarrow$ luồng cực đại ban đầu (chi phí 0), $v \leftarrow v_0$, thế vị $\pi \leftarrow 0$, $B_{\text{đã dùng}} \leftarrow 0$.
+            \item Dijkstra trên đồ thị dư với chi phí rút gọn $a^\pi_{ij} = a_{ij} + \pi_i - \pi_j \ge 0$: đường rẻ nhất $P$ từ $S$ tới $T$, chi phí $d(P)$.
+            \item $\delta \leftarrow \min\big(\text{năng lực dư trên } P,\ (B - B_{\text{đã dùng}}) / d(P)\big)$.
+            \item Tăng luồng $\delta$ dọc $P$; $v \mathrel{+}= \delta$, $B_{\text{đã dùng}} \mathrel{+}= \delta\, d(P)$; ghi điểm gãy $(B_{\text{đã dùng}}, v)$.
+            \item Cập nhật $\pi \leftarrow \pi + \min(\text{dist}, \text{dist}_T)$; lặp lại tới khi hết ngân sách hoặc hết đường.
+          \end{enumerate}
+      \end{block}
+      \begin{block}{Tính chất}
+          \footnotesize
+          \begin{itemize}
+            \item Mỗi bước giữ $x$ có chi phí nhỏ nhất trong các luồng giá trị $v$ (không có chu trình âm).
+            \item $d(P)$ không giảm: mỗi bước cho một khúc tuyến tính của $C(v)$. Một lần chạy cho \textbf{toàn bộ đường cong} $v(B)$.
+            \item Kiểm chứng: giải trực tiếp LP bằng HiGHS tại một số mức $B$, kết quả trùng với SSP.
+          \end{itemize}
+      \end{block}
+    \end{frame}
+
+    \begin{frame}{4. Phương pháp nghiên cứu}{Số làn nguyên: quy hoạch nguyên hỗn hợp (MILP)}
+      \begin{block}{Bài toán}
+          Thực tế chỉ mở thêm một số nguyên làn: $w_e \in \{0, 1, \dots, m_e\}$.
+          $$
+          \begin{aligned}
+          \max\quad & v \\
+          \text{với}\quad & \text{bảo toàn luồng tại mọi nút},\\
+          & 0 \le x_e \le c_e + q_e\, w_e, \\
+          & \textstyle\sum_{e} K_e\, w_e \le B, \qquad w_e \in \mathbb{Z}_{\ge 0},\ w_e \le m_e .
+          \end{aligned}
+          $$
+      \end{block}
+      \begin{block}{Giải}
+          \begin{itemize}
+            \item HiGHS (nhánh và cận) qua \texttt{scipy.optimize.milp}; giới hạn 300 s, sai số tối ưu 0,1\%.
+            \item Nghiệm LP là cận trên: $v_{\text{MILP}}(B) \le v_{\text{LP}}(B)$.
+          \end{itemize}
+      \end{block}
+    \end{frame}
+
+    \begin{frame}{4. Phương pháp nghiên cứu}{Hai mô hình chi phí}
+      \begin{center}
+        \small
+        \renewcommand{\arraystretch}{1.35}
+        \begin{tabular}{p{2.3cm} p{3.6cm} p{4.3cm}}
+          \hline
+          & \textbf{A: chỉ hạ tầng} & \textbf{B: xây dựng + GPMB} \\
+          \hline
+          Chi phí 1 làn, đoạn dài $L$ & $K_e = L$ (làn-km) & Đường: $K_e = (6 \text{ tr} + p_e) \times 3{,}5 \text{ m} \times L$ \newline Cầu, cầu vượt, hầm: $183$ tỷ/làn-km $\times L$ \\
+          Mục tiêu & tăng năng lực với ít km làn mở rộng nhất & tăng năng lực với ít tiền nhất \\
+          \hline
+        \end{tabular}
+      \end{center}
+      \begin{block}{Ghi chú}
+          \small
+          \begin{itemize}
+            \item $p_e$: giá đất ở vị trí 1 (đ/m$^2$) của tuyến phố theo bảng giá đất 2026; hệ số bồi thường 1.
+            \item $6$ triệu đ/m$^2$: đơn giá xây dựng đường; $3{,}5$ m: bề rộng một làn (TCVN 13592:2022).
+            \item Cầu, cầu cạn, hầm: không GPMB.
+            \item Cầu Trần Hưng Đạo (dự án): 15.967 tỷ cho 4,18 km, 3 làn mỗi chiều.
+          \end{itemize}
+      \end{block}
+    \end{frame}
+
+  \subsection{Cài đặt}
+    \begin{frame}{4. Phương pháp nghiên cứu}{Cài đặt}
+      \begin{columns}[c]
+        \begin{column}{0.5\textwidth}
+          \begin{center}
+            \begin{tikzpicture}[
+                stage/.style={draw=myNewColorA, fill=myNewColorC!15, rounded corners=2pt,
+                              minimum width=4.9cm, minimum height=0.5cm, font=\scriptsize, align=left},
+                go/.style={->, thick, myNewColorB}]
+              \node[stage] (s1) at (0, 0)    {\texttt{fetch\_landprice.py}: bảng giá đất 2026};
+              \node[stage] (s2) at (0,-0.8)  {\texttt{build\_network.py}: OSM $\to$ đồ thị, $c_e$, $K_e$};
+              \node[stage] (s3) at (0,-1.6)  {\texttt{maxflow\_algos.py}: Edmonds--Karp, Dinic};
+              \node[stage] (s4) at (0,-2.4)  {\texttt{flowtools.py}: kịch bản, max-flow, min-cut};
+              \node[stage] (s5) at (0,-3.2)  {\texttt{expansion.py}: SSP tham số, LP, MILP};
+              \node[stage] (s6) at (0,-4.0)  {\texttt{run\_analysis.py} $\to$ \texttt{results/}};
+              \node[stage, fill=myNewColorC!45] (s7) at (0,-4.8) {\texttt{figures.py} $\to$ \texttt{figures/}};
+              \foreach \a/\b in {s1/s2, s2/s3, s3/s4, s4/s5, s5/s6, s6/s7}
+                \draw[go] (\a) -- (\b);
+            \end{tikzpicture}
+          \end{center}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+          \begin{block}{Công cụ (Python 3.13)}
+              \scriptsize
+              \renewcommand{\arraystretch}{1.25}
+              \begin{tabular}{@{}l l@{}}
+                OSMnx, GeoPandas & tải và xử lý bản đồ \\
+                SciPy (\texttt{csgraph}) & max-flow, Dijkstra \\
+                SciPy (\texttt{milp}, HiGHS) & LP và MILP \\
+                NetworkX & so sánh thuật toán \\
+                Matplotlib & hình vẽ \\
+              \end{tabular}
+          \end{block}
+          \begin{block}{Thời gian chạy}
+              \scriptsize
+              \renewcommand{\arraystretch}{1.25}
+              \begin{tabular}{@{}l r@{}}
+                Max-flow S1 (SciPy) & 0,03 s \\
+                SSP S1, cả đường cong & 2,6 s \\
+                LP tại một mức $B$ & 1,4 s \\
+                MILP & 9 -- 300 s \\
+              \end{tabular}
+          \end{block}
+        \end{column}
+      \end{columns}
+    \end{frame}
+
+\section{Dữ liệu Hà Nội}
+    \begin{frame}{5. Dữ liệu Hà Nội}{Vùng nghiên cứu}
+      \begin{columns}[c]
+        \begin{column}{0.46\textwidth}
+          \begin{center}
+            \includegraphics[height=6.6cm]{F01_study_area.png}
+          \end{center}
+        \end{column}
+        \begin{column}{0.52\textwidth}
+          \begin{block}{32 phường (địa giới từ 1/7/2025)}
+              \small
+              Theo 4 khu vực của bảng giá đất 2026:
+              \begin{itemize}
+                \item KV1: 9 phường trong vành đai 1;
+                \item KV2: 6 phường, vành đai 1 -- 2;
+                \item KV3: 13 phường, tới vành đai 3;
+                \item KV6: 4 phường ở bờ đông sông Hồng.
+              \end{itemize}
+              Diện tích 178,6 km$^2$.
+          \end{block}
+          \begin{block}{Lõi trung tâm (đích của S1)}
+              \small
+              8 phường KV1 (trừ Tây Hồ), 18,1 km$^2$.
+          \end{block}
+          {\scriptsize Ranh giới phường: OpenStreetMap, \texttt{admin\_level = 6}.}
+        \end{column}
+      \end{columns}
+    \end{frame}
+
+    \begin{frame}{5. Dữ liệu Hà Nội}{Mạng lưới đường từ OpenStreetMap}
+      \begin{center}
+        \footnotesize
+        \renewcommand{\arraystretch}{1.12}
+        \begin{tabular}{l l r r r}
+          \hline
+          \textbf{Cấp (OSM)} & \textbf{Ví dụ} & \textbf{Số cung} & \textbf{km} & \textbf{$c_e$ (trung vị)} \\
+          \hline
+          motorway & cao tốc Vành đai 3, cầu Thanh Trì & 103 & 76,7 & 3.600 \\
+          trunk & Vành đai 2, cầu Vĩnh Tuy & 291 & 80,4 & 5.400 \\
+          primary & Nguyễn Khoái, Giải Phóng, Láng & 2.598 & 370,0 & 3.600 \\
+          secondary & Tam Trinh, Lạc Long Quân & 1.809 & 270,7 & 1.800 \\
+          tertiary & An Dương Vương, Âu Cơ & 4.221 & 564,7 & 1.400 \\
+          unclassified & đường nhỏ khác & 164 & 36,3 & 1.400 \\
+          residential & phố nội bộ, ngõ lớn & 21.247 & 2.072,7 & 900 \\
+          \hline
+          \textbf{Tổng} & & \textbf{30.433} & \textbf{3.471,6} & \\
+          \hline
+        \end{tabular}
+      \end{center}
+      {\scriptsize km tính theo chiều xe chạy; $c_e$ theo \xc.}
+      \begin{block}{Xử lý bằng OSMnx}
+          \small
+          Tải mạng trong đa giác 32 phường (lọc theo thẻ \texttt{highway}, bỏ đường cấm xe) $\to$ chiếu sang UTM 48N $\to$ gộp nút giao bán kính 12 m $\to$ giữ thành phần liên thông mạnh lớn nhất: \textbf{11.921 nút, 30.433 cung}, trong đó 403 cung là cầu, cầu vượt, hầm.
+      \end{block}
+    \end{frame}
+
+    \begin{frame}{5. Dữ liệu Hà Nội}{Năng lực thông hành}
+      \begin{block}{TCVN 13592:2022 \textit{Đường đô thị -- Yêu cầu thiết kế}, Bảng 4 \hfill [12]}
+          \begin{center}
+            \small
+            \renewcommand{\arraystretch}{1.2}
+            \begin{tabular}{l r}
+              \hline
+              \textbf{Loại đường} & \textbf{Năng lực lớn nhất} \\
+              \hline
+              2 làn, 2 chiều, không phân cách & 2.800 \xc{} (cả 2 làn) \\
+              Nhiều làn, không phân cách & 1.600 \xc/làn \\
+              Nhiều làn, có phân cách & 1.800 \xc/làn \\
+              \hline
+            \end{tabular}
+          \end{center}
+      \end{block}
+      \begin{block}{Gán năng lực cho từng cung}
+          \small
+          \begin{itemize}
+            \item Số làn: thẻ \texttt{lanes} của OSM; nếu thiếu thì lấy mặc định theo cấp đường (motorway, trunk: 3; primary, secondary: 2; còn lại: 1 làn mỗi chiều).
+            \item Đường một chiều cấp chính hoặc $\ge 2$ làn: 1.800/làn; một chiều khác: 1.600/làn.
+            \item Hai chiều: tổng $\ge 4$ làn: 1.600/làn; ít hơn: 1.400/làn ($= 2.800 : 2$).
+            \item Phố nội bộ hai chiều không có thẻ \texttt{lanes}: 900 \xc/làn (giả định: phố hẹp, nhiều xe máy).
+          \end{itemize}
+      \end{block}
+    \end{frame}
+
+    \begin{frame}{5. Dữ liệu Hà Nội}{Giá đất năm 2026}
+      \begin{block}{Nguồn \hfill [13]}
+          \small
+          Bảng giá đất Hà Nội áp dụng từ 01/01/2026 (Nghị quyết 52/2025/NQ-HĐND, thông qua ngày 26/11/2025), tra theo phường. Thu thập tự động 2.775 dòng (tuyến phố $\times$ đoạn) cho 4 khu vực.
+      \end{block}
+      \begin{columns}[t]
+        \begin{column}{0.44\textwidth}
+          \begin{block}{Giá đất ở VT1, trung vị}
+              \small
+              \renewcommand{\arraystretch}{1.15}
+              \begin{tabular}{@{}l r@{}}
+                Khu vực & triệu đ/m$^2$ \\
+                \hline
+                KV1 (lõi) & 243,7 \\
+                KV2 & 141,3 \\
+                KV3 & 95,0 \\
+                KV6 (bờ đông) & 62,5 \\
+                \hline
+                Cao nhất & 702,2 \\
+              \end{tabular}
+          \end{block}
+        \end{column}
+        \begin{column}{0.53\textwidth}
+          \begin{block}{Ghép giá vào cung (theo độ dài)}
+              \small
+              \renewcommand{\arraystretch}{1.15}
+              \begin{tabular}{@{}l r@{}}
+                Tên phố có trong bảng & 37,6\% \\
+                Ngõ: VT2 của phố chính & 24,8\% \\
+                Phố có tên khác: VT1 trung vị KV & 14,9\% \\
+                Đường không tên: VT2 trung vị KV & 22,7\% \\
+              \end{tabular}
+              \\[3pt]
+              Tỷ lệ phố có tên khớp bảng giá: 79,8\%.
+          \end{block}
+        \end{column}
+      \end{columns}
+    \end{frame}
+
+    \begin{frame}{5. Dữ liệu Hà Nội}{Năng lực và giá đất trên bản đồ}
+      \begin{center}
+        \includegraphics[width=0.94\textwidth]{F02_capacity_price.png}
+      \end{center}
+      \begin{block}{Nhận xét}
+          \small Các trục năng lực lớn (vành đai, trục hướng tâm) đi qua vùng giá đất cao; giá đất giảm dần từ Hoàn Kiếm ra ngoài và sang bờ đông.
+      \end{block}
+    \end{frame}
+
+    \begin{frame}{5. Dữ liệu Hà Nội}{Hiệu chỉnh chi phí từ các dự án thật}
+      \begin{center}
+        \small
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{p{2.9cm} p{4.0cm} p{3.1cm}}
+          \hline
+          \textbf{Dự án} & \textbf{Số liệu} & \textbf{Dùng trong mô hình} \\
+          \hline
+          Vành đai 1, Hoàng Cầu -- Voi Phục & chi phí xây dựng 627 tỷ cho $2{,}27$ km $\times$ 50 m; tổng mức đầu tư 7.211 tỷ & xây dựng $\approx 5{,}5$ tr/m$^2$, cộng 10\% chi phí khác: \textbf{6 tr/m$^2$} \\
+          Cầu Vĩnh Tuy giai đoạn 2 & 2.538 tỷ, $3{,}473$ km, 4 làn & \textbf{183 tỷ/làn-km} \\
+          Cầu Trần Hưng Đạo (khởi công 10/2025) & tổng mức đầu tư 15.967 tỷ, 4,18 km & cung ứng viên mới, 3 làn mỗi chiều (giả định) \\
+          \hline
+        \end{tabular}
+      \end{center}
+      \begin{alertblock}{Mốc ngân sách để so sánh}
+          \small $B = 2.538$ tỷ (một cầu Vĩnh Tuy 2) và $B = 7.211$ tỷ (một đoạn Vành đai 1 dài 2,27 km).
+      \end{alertblock}
+      {\scriptsize Nguồn: báo Thời báo Tài chính Việt Nam, Tin nhanh Chứng khoán, Nhân Dân, VnEconomy [14].}
+    \end{frame}
+
+\section{Kết quả và thảo luận}
+  \subsection{Nút thắt cổ chai}
+    \begin{frame}{6. Kết quả và thảo luận}{S1: Cửa ngõ $\to$ lõi trung tâm}
+      \begin{center}
+        \includegraphics[height=6.1cm]{F03_S1_mincut.png}
+      \end{center}
+      \vspace{-0.25cm}
+      {\small Luồng cực đại $=$ năng lực lát cắt cực tiểu $=$ \textbf{92.700 \xc}, lát cắt gồm 36 cung trên 34 tuyến.}
+    \end{frame}
+
+    \begin{frame}{6. Kết quả và thảo luận}{S1: Đọc lát cắt cực tiểu}
+      \begin{block}{Vị trí}
+          \footnotesize
+          Nút thắt không nằm ở cửa ngõ thành phố mà ở một vòng quanh lõi trung tâm. Phía tây và nam: Hoàng Quốc Việt, Cầu Giấy, Láng, Yên Lãng, cầu vượt Ngã Tư Sở, Ngã Tư Vọng, Giải Phóng. Phía bắc: Yên Phụ, Lạc Long Quân. Phía đông: cầu Long Biên, cầu Chương Dương, Nguyễn Khoái.
+      \end{block}
+      \begin{block}{Cấu trúc}
+          \footnotesize
+          \renewcommand{\arraystretch}{1.15}
+          \begin{tabular}{@{}l r r@{}}
+            4 tuyến lớn nhất (Hoàng Quốc Việt, Nguyễn Khoái, Yên Lãng, Láng) & 24.800 & 27\% \\
+            11 tuyến 3.600 \xc{} mỗi tuyến & 39.600 & 43\% \\
+            19 đoạn còn lại (900 -- 3.200) & 28.300 & 30\% \\
+            \hline
+            Trong đó: trên cầu và cầu vượt & & 21,8\% \\
+          \end{tabular}
+      \end{block}
+      \begin{alertblock}{Hệ quả cho việc mở rộng}
+          \footnotesize
+          Mở rộng một đoạn \textbf{không} thuộc lát cắt không làm tăng luồng cực đại. Mở rộng một cung của lát cắt chỉ có ích tới khi một lát cắt khác trở thành cực tiểu, nên cần chọn đồng thời nhiều đoạn: bài toán ngân sách.
+      \end{alertblock}
+    \end{frame}
+
+    \begin{frame}{6. Kết quả và thảo luận}{S2: Bờ đông $\to$ bờ tây sông Hồng}
+      \begin{columns}[c]
+        \begin{column}{0.5\textwidth}
+          \begin{center}
+            \includegraphics[width=\textwidth]{F04_S2_bridges.png}
+          \end{center}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+          \begin{block}{Lát cắt cực tiểu: đúng bằng các cầu}
+              \scriptsize
+              \renewcommand{\arraystretch}{1.15}
+              \begin{tabular}{@{}l r@{}}
+                Cầu Vĩnh Tuy & 5.400 \\
+                Cầu Vĩnh Tuy (làn xe máy) & 1.800 \\
+                Cầu Thanh Trì & 5.400 \\
+                Đường xe máy cầu Thanh Trì & 1.800 \\
+                Cầu Chương Dương & 3.200 \\
+                Cầu Long Biên & 1.600 \\
+                \hline
+                \textbf{Tổng} & \textbf{19.200} \\
+              \end{tabular}
+          \end{block}
+          \begin{alertblock}{Kết quả}
+              \small
+              Luồng cực đại 19.200 \xc{} $\approx$ 21\% của S1. Mạng đường hai bờ đủ rộng; nút thắt là \textbf{bản thân các cầu}.
+          \end{alertblock}
+        \end{column}
+      \end{columns}
+    \end{frame}
+
+    \begin{frame}{6. Kết quả và thảo luận}{Từng phường $\to$ lõi trung tâm}
+      \begin{center}
+        \includegraphics[width=0.9\textwidth]{F05_wards.png}
+      \end{center}
+      \vspace{-0.3cm}
+      \begin{block}{Kết quả}
+          \scriptsize
+          \begin{itemize}
+            \item Thấp nhất: Phúc Lợi, Việt Hưng, Bồ Đề (17.400), Long Biên (19.200), bị chặn ở các cầu (69 -- 100\% năng lực lát cắt); tiếp theo: Lĩnh Nam, Định Công, Phú Thượng ($\approx$ 29.500).
+            \item Cao nhất: Láng (88.300), Đống Đa (123.600). Cầu Chương Dương, cầu Long Biên nằm trong lát cắt của 5/24 phường.
+          \end{itemize}
+      \end{block}
+    \end{frame}
+
+    \begin{frame}{6. Kết quả và thảo luận}{So sánh các thuật toán}
+      \begin{center}
+        \includegraphics[width=0.95\textwidth]{F06_bench.png}
+      \end{center}
+      \vspace{-0.2cm}
+      \begin{block}{Kết quả}
+          \footnotesize
+          \begin{itemize}
+            \item Mọi thuật toán cho cùng giá trị: 92.700 \xc{} (S1) và 19.200 \xc{} (S2).
+            \item SciPy (C): 0,03 s. Edmonds--Karp, Dinic tự cài bằng Python: 0,8 -- 0,9 s cho 11.921 nút, nhanh hơn Edmonds--Karp, Dinic, preflow-push của NetworkX (1,5 -- 3,4 s); Boykov--Kolmogorov của NetworkX: 0,34 s.
+            \item Mạng đường phố thưa ($E \approx 2{,}6\,V$): Edmonds--Karp không chậm hơn Dinic.
+          \end{itemize}
+      \end{block}
+    \end{frame}
+
+  \subsection{Kế hoạch mở rộng}
+    \begin{frame}{6. Kết quả và thảo luận}{Đường cong ngân sách $v(B)$ (mô hình B)}
+      \begin{center}
+        \includegraphics[height=5.6cm]{F07_fulkerson_curves.png}
+      \end{center}
+      \vspace{-0.2cm}
+      {\small Trên: luồng cực đại theo ngân sách. Dưới: chi phí biên (độ dốc của $C(v)$), tăng dần đúng như lý thuyết.}
+    \end{frame}
+
+    \begin{frame}{6. Kết quả và thảo luận}{S1: Ngân sách và năng lực}
+      \begin{center}
+        \small
+        \renewcommand{\arraystretch}{1.12}
+        \begin{tabular}{r r r r r r}
+          \hline
+          \textbf{$B$ (tỷ)} & \textbf{$v(B)$ (\xc)} & \textbf{Tăng} & \textbf{Chi phí biên}$^*$ & \textbf{Làn-km} & \textbf{GPMB} \\
+          \hline
+          500 & 102.744 & +10,8\% & 86,7 & 1,23 & 80\% \\
+          1.000 & 107.260 & +15,7\% & 127,5 & 3,22 & 63\% \\
+          2.000 & 113.776 & +22,7\% & 197,7 & 6,50 & 60\% \\
+          2.538 & 116.415 & +25,6\% & 219,2 & 7,76 & 67\% \\
+          5.000 & 126.324 & +36,3\% & 273,9 & 12,84 & 80\% \\
+          7.211 & 133.217 & +43,7\% & 372,3 & 18,24 & 82\% \\
+          10.000 & 139.888 & +50,9\% & 495,0 & 24,20 & 85\% \\
+          15.000 & 148.792 & +60,5\% & 633,8 & 35,36 & 87\% \\
+          \hline
+        \end{tabular}
+      \end{center}
+      {\scriptsize $^*$ tỷ đồng cho 1.000 \xc{} thêm, tại mức $B$. \quad GPMB: phần chi phí giải phóng mặt bằng trong $B$.}
+      \begin{block}{Kiểm chứng bằng LP (HiGHS)}
+          \small
+          $v_{\text{SSP}} = v_{\text{LP}}$ tại mọi mức thử: S1: 107.259,7 / 116.414,6 / 133.216,9 ($B$ = 1.000 / 2.538 / 7.211); S2: 26.369,3 / 38.311,8 / 43.299,1 ($B$ = 1.000 / 5.000 / 10.000). SSP: 403 bước, 2,6 s cho cả đường cong; LP: 1,4 s cho mỗi mức $B$.
+      \end{block}
+    \end{frame}
+
+    \begin{frame}{6. Kết quả và thảo luận}{S2: Mở rộng cầu hay xây cầu mới?}
+      \begin{center}
+        \footnotesize
+        \renewcommand{\arraystretch}{1.15}
+        \begin{tabular}{c l r r r}
+          \hline
+          \textbf{Bước} & \textbf{Hạng mục} & \textbf{+\xc} & \textbf{Tỷ đồng} & \textbf{Chi phí biên}$^*$ \\
+          \hline
+          1 & Cầu Chương Dương: +2 làn & 6.800 & 878 & 124 -- 135 \\
+          2 & Cầu Thanh Trì: +2 làn & 3.600 & 1.189 & 330 \\
+          3 & Cầu Vĩnh Tuy (làn xe máy): +2 làn & 3.600 & 1.202 & 334 \\
+          4 & Cầu Vĩnh Tuy: +2 làn & 3.600 & 1.214 & 337 \\
+          5 & Đường xe máy cầu Thanh Trì: +2 làn & 3.600 & 1.231 & 342 \\
+          6 & \textbf{Cầu Trần Hưng Đạo} (mới, 3 làn) & 5.400 & 7.983 & \textbf{1.478} \\
+          \hline
+          & \textbf{Cộng dồn} & \textbf{45.800} & \textbf{13.697} & \\
+          \hline
+        \end{tabular}
+      \end{center}
+      {\scriptsize $^*$ tỷ đồng cho 1.000 \xc{} thêm. Luồng ban đầu 19.200 \xc. Mô hình A và B trùng nhau vì chỉ có cầu (không GPMB). \\ MILP, $B = 2.538$ tỷ: $v = 29.800$ (+55\%, LP: 31.011), tối ưu sau 9 s; đường xe máy cầu Thanh Trì +2, cầu Chương Dương +2, cầu Thanh Trì +1 làn.}
+      \begin{alertblock}{Kết quả}
+          \small
+          Cầu Trần Hưng Đạo chỉ được chọn khi các cầu hiện có đã mở rộng hết ($B > 5.714$ tỷ, luồng 40.400 \xc). Tính riêng năng lực qua sông, chi phí biên của cầu mới gấp 4 -- 12 lần mở rộng cầu hiện có.
+      \end{alertblock}
+    \end{frame}
+
+    \begin{frame}{6. Kết quả và thảo luận}{MILP: Kế hoạch số làn nguyên cho S1}
+      \begin{center}
+        \includegraphics[width=\textwidth]{F08_S1_milp_plans.png}
+      \end{center}
+    \end{frame}
+
+    \begin{frame}{6. Kết quả và thảo luận}{MILP: Các hạng mục chính}
+      \begin{columns}[t]
+        \begin{column}{0.49\textwidth}
+          \begin{block}{$B = 2.000$ tỷ: $v = 110.900$ (+19,6\%)}
+              \scriptsize
+              \renewcommand{\arraystretch}{1.1}
+              \begin{tabular}{@{}l r c r@{}}
+                \textbf{Tuyến} & \textbf{m} & \textbf{+làn} & \textbf{tỷ} \\
+                \hline
+                Nguyễn Khoái & 828 & 2 & 447,8 \\
+                Cầu Chương Dương & 1.220 & 2 & 446,6 \\
+                Nguyễn Khang & 280 & 2 & 180,6 \\
+                Cầu vượt NCT -- TDH & 557 & 1 & 122,4 \\
+                Cầu vượt Ngã Tư Sở & 637 & 1 & 116,5 \\
+                Minh Khai & 162 & 1 & 114,7 \\
+                Cầu Giấy & 158 & 1 & 104,2 \\
+                Giải Phóng & 143 & 1 & 84,6 \\
+                11 cung khác & & & 364,0 \\
+                \hline
+                \textbf{25 cung, 6,86 làn-km} & & & \textbf{1.981,4} \\
+              \end{tabular}
+              \\[2pt] LP: 113.776; 61 s, sai số 0,10\%; GPMB 61\%.
+          \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+          \begin{block}{$B = 7.211$ tỷ: $v = 129.300$ (+39,5\%)}
+              \scriptsize
+              \renewcommand{\arraystretch}{1.1}
+              \begin{tabular}{@{}l r c r@{}}
+                \textbf{Tuyến} & \textbf{m} & \textbf{+làn} & \textbf{tỷ} \\
+                \hline
+                Nguyễn Khánh Toàn & 924 & 2 & 893,4 \\
+                Hoàng Quốc Việt & 791 & 2 & 863,3 \\
+                Yên Lãng & 621 & 2 & 714,3 \\
+                Nguyễn Khoái & 941 & 2 & 609,2 \\
+                Cầu Giấy & 548 & 2 & 500,0 \\
+                Cầu Chương Dương & 1.220 & 2 & 446,6 \\
+                Vũ Phạm Hàm & 470 & 2 & 284,8 \\
+                Yên Phụ & 416 & 1 & 244,8 \\
+                45 cung khác & & & 2.653,1 \\
+                \hline
+                \textbf{73 cung, 17,69 làn-km} & & & \textbf{7.209,5} \\
+              \end{tabular}
+              \\[2pt] LP: 133.217; dừng ở 300 s, sai số 0,37\%; GPMB 83\%.
+          \end{block}
+        \end{column}
+      \end{columns}
+      {\scriptsize m: tổng chiều dài các đoạn; +làn: số làn thêm lớn nhất mỗi chiều.}
+    \end{frame}
+
+    \begin{frame}{6. Kết quả và thảo luận}{Mô hình A (chỉ hạ tầng) và B (xây dựng + GPMB)}
+      \begin{center}
+        \includegraphics[width=\textwidth]{F09_AvsB.png}
+      \end{center}
+      \vspace{-0.2cm}
+      {\small Cùng mục tiêu tăng năng lực, kế hoạch B chọn cầu, cầu vượt và đoạn có giá đất thấp hơn.}
+    \end{frame}
+
+    \begin{frame}{6. Kết quả và thảo luận}{Mô hình A và B: Chi phí cho cùng mục tiêu (S1)}
+      \begin{center}
+        \small
+        \renewcommand{\arraystretch}{1.15}
+        \begin{tabular}{r r | r r r | r r r | r}
+          \hline
+          & & \multicolumn{3}{c|}{\textbf{Kế hoạch A}} & \multicolumn{3}{c|}{\textbf{Kế hoạch B}} & \\
+          \textbf{Tăng} & \textbf{$v$} & \textbf{tỷ} & \textbf{làn-km} & \textbf{GPMB} & \textbf{tỷ} & \textbf{làn-km} & \textbf{GPMB} & \textbf{B so A} \\
+          \hline
+          +5\% & 97.335 & 164 & 0,24 & 97\% & 151 & 0,25 & 97\% & $-8$\% \\
+          +10\% & 101.970 & 532 & 0,78 & 97\% & 434 & 0,99 & 83\% & $-18$\% \\
+          +20\% & 111.240 & 2.107 & 3,57 & 95\% & 1.542 & 5,30 & 56\% & $-27$\% \\
+          +30\% & 120.510 & 4.543 & 7,95 & 95\% & 3.490 & 9,75 & 73\% & $-23$\% \\
+          +40\% & 129.780 & 7.017 & 13,95 & 89\% & 6.010 & 15,34 & 80\% & $-14$\% \\
+          \hline
+        \end{tabular}
+      \end{center}
+      \begin{alertblock}{Kết quả}
+          \small
+          \begin{itemize}
+            \item Tính GPMB ngay khi lập kế hoạch giảm chi phí \textbf{8 -- 27\%}, đổi lại mở rộng nhiều làn-km hơn.
+            \item Ở mức +20\%: kế hoạch B dành 42\% ngân sách cho cầu, cầu vượt (A: 2\%); giá đất bình quân trên các đoạn mở rộng 141,6 so với 169,6 triệu đ/m$^2$.
+            \item S2: hai kế hoạch trùng nhau (chỉ mở rộng cầu).
+          \end{itemize}
+      \end{alertblock}
+    \end{frame}
+
+  \subsection{Thảo luận}
+    \begin{frame}{6. Kết quả và thảo luận}{Thảo luận}
+      \begin{block}{Kết quả cho thấy}
+          \begin{itemize}
+            \item \textbf{Nút thắt có cấu trúc:} quanh lõi theo vành đai 2 và các cầu, không phải ở cửa ngõ thành phố.
+            \item \textbf{Lợi ích biên giảm dần:} 1.000 tỷ đầu tiên thêm 14.560 \xc; từ 10.000 lên 11.000 tỷ chỉ thêm 1.950 \xc.
+            \item \textbf{GPMB quyết định kế hoạch:} 60 -- 87\% ngân sách tối ưu là GPMB; mở rộng cầu, cầu vượt (không GPMB) được ưu tiên.
+            \item \textbf{Qua sông Hồng:} mở rộng cầu hiện có (xây cầu song song như Vĩnh Tuy 2) hiệu quả hơn cầu mới, nếu chỉ xét năng lực qua sông.
+          \end{itemize}
+      \end{block}
+    \end{frame}
+
+    \begin{frame}{6. Kết quả và thảo luận}{Hạn chế}
+      \begin{block}{Mô hình}
+          \small
+          \begin{itemize}
+            \item Mô hình tĩnh, không có nhu cầu đi lại (OD): luồng cực đại là cận trên của khả năng thông qua.
+            \item Bỏ qua nút giao, đèn tín hiệu, rẽ trái: năng lực thực tại nút giao thấp hơn.
+            \item Vùng nghiên cứu 32 phường: không tính luồng vòng qua cầu Nhật Tân, Thăng Long.
+          \end{itemize}
+      \end{block}
+      \begin{block}{Dữ liệu và chi phí}
+          \small
+          \begin{itemize}
+            \item Nhiều đoạn thiếu thẻ \texttt{lanes}: dùng số làn mặc định; 900 \xc{} cho phố nội bộ là giả định.
+            \item Chi phí tuyến tính theo làn; giá bồi thường lấy bằng bảng giá nhà nước (thường thấp hơn thực tế), chưa tính tái định cư.
+            \item Số làn của cầu Trần Hưng Đạo là giả định; chi phí cầu mới chia đều cho hai chiều.
+            \item MILP S1 với $B = 7.211$ dừng ở giới hạn thời gian (sai số 0,37\%).
+          \end{itemize}
+      \end{block}
+    \end{frame}
+
+\section{Kết luận}
+    \begin{frame}{7. Kết luận}
+      \begin{block}{Kết luận}
+          \begin{itemize}
+              \item Xây dựng mạng luồng từ dữ liệu thật: OpenStreetMap (11.921 nút, 30.433 cung), TCVN 13592:2022 và bảng giá đất Hà Nội 2026.
+              \item Luồng cực đại -- lát cắt cực tiểu chỉ ra nút thắt: 92.700 \xc{} vào lõi trung tâm; 19.200 \xc{} qua sông Hồng, đúng bằng năng lực các cầu.
+              \item Bài toán ngân sách của Fulkerson cho cả đường cong $v(B)$ bằng thuật toán SSP trong 2,6 s, khớp với LP; MILP cho kế hoạch số làn nguyên.
+              \item Với 2.000 tỷ: năng lực vào lõi tăng 19,6\% (số làn nguyên). Tính GPMB khi lập kế hoạch giảm chi phí 8 -- 27\%.
+          \end{itemize}
+      \end{block}
+    \end{frame}
+
+    \begin{frame}{7. Kết luận}{Hướng phát triển}
+      \begin{block}{Mô hình}
+          \begin{itemize}
+            \item Thêm ma trận OD: bài toán luồng đa hàng hóa, bài toán thiết kế mạng hai cấp có cân bằng người dùng.
+            \item Năng lực nút giao, pha đèn tín hiệu.
+            \item Chi phí cố định cho mỗi dự án (biến nhị phân), nhiều kịch bản nguồn -- đích cùng lúc.
+          \end{itemize}
+      \end{block}
+      \begin{block}{Dữ liệu}
+          \begin{itemize}
+            \item Đếm số làn thực tế cho các trục chính; giá bồi thường thực tế và chi phí tái định cư.
+            \item Mở rộng vùng tới vành đai 3, thêm các cầu Nhật Tân, Thăng Long, Tứ Liên.
+          \end{itemize}
+      \end{block}
+    \end{frame}
+
+\section{Tài liệu tham khảo}
+  \begin{frame}[allowframebreaks]{Tài liệu tham khảo}
+    \footnotesize
+    \begin{itemize}
+        \item[\textbf{[1]}] L. R. Ford and D. R. Fulkerson,
+        ``Maximal Flow through a Network,''
+        \textit{Canadian Journal of Mathematics}, vol. 8, pp. 399--404, 1956.
+
+        \item[\textbf{[2]}] D. R. Fulkerson,
+        ``Increasing the Capacity of a Network: the Parametric Budget Problem,''
+        \textit{Management Science}, vol. 5, no. 4, pp. 472--483, 1959. doi:10.1287/mnsc.5.4.472
+
+        \item[\textbf{[3]}] G. Boeing,
+        ``OSMnx: New Methods for Acquiring, Constructing, Analyzing, and Visualizing Complex Street Networks,''
+        \textit{Computers, Environment and Urban Systems}, vol. 65, pp. 126--139, 2017. doi:10.48550/arXiv.1611.01890
+
+        \item[\textbf{[4]}] J. Edmonds and R. M. Karp,
+        ``Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems,''
+        \textit{Journal of the ACM}, vol. 19, no. 2, pp. 248--264, 1972.
+
+        \item[\textbf{[5]}] E. A. Dinic,
+        ``Algorithm for Solution of a Problem of Maximum Flow in a Network with Power Estimation,''
+        \textit{Soviet Mathematics Doklady}, vol. 11, pp. 1277--1280, 1970.
+
+        \item[\textbf{[6]}] A. V. Goldberg and R. E. Tarjan,
+        ``A New Approach to the Maximum-Flow Problem,''
+        \textit{Journal of the ACM}, vol. 35, no. 4, pp. 921--940, 1988.
+
+        \item[\textbf{[7]}] Y. Boykov and V. Kolmogorov,
+        ``An Experimental Comparison of Min-Cut/Max-Flow Algorithms for Energy Minimization in Vision,''
+        \textit{IEEE Trans. Pattern Analysis and Machine Intelligence}, vol. 26, no. 9, pp. 1124--1137, 2004.
+
+        \item[\textbf{[8]}] T. E. Harris and F. S. Ross,
+        ``Fundamentals of a Method for Evaluating Rail Net Capacities,''
+        Research Memorandum RM-1573, RAND Corporation, 1955.
+
+        \item[\textbf{[9]}] A. Schrijver,
+        ``On the History of the Transportation and Maximum Flow Problems,''
+        \textit{Mathematical Programming}, vol. 91, pp. 437--445, 2002.
+
+        \item[\textbf{[10]}] R. K. Ahuja, T. L. Magnanti, and J. B. Orlin,
+        \textit{Network Flows: Theory, Algorithms, and Applications}, Prentice Hall, 1993.
+
+        \item[\textbf{[11]}] H. Yang and M. G. H. Bell,
+        ``Models and Algorithms for Road Network Design: a Review and Some New Developments,''
+        \textit{Transport Reviews}, vol. 18, no. 3, pp. 257--278, 1998.
+
+        \item[\textbf{[12]}] TCVN 13592:2022, \textit{Đường đô thị -- Yêu cầu thiết kế}, Bộ Khoa học và Công nghệ, 2022.
+
+        \item[\textbf{[13]}] HĐND thành phố Hà Nội, Nghị quyết 52/2025/NQ-HĐND về Bảng giá đất trên địa bàn thành phố Hà Nội áp dụng từ ngày 01/01/2026; tra cứu tại dulieuphapluat.vn.
+
+        \item[\textbf{[14]}] Số liệu dự án: Thời báo Tài chính Việt Nam (Vành đai 1 Hoàng Cầu -- Voi Phục), Tin nhanh Chứng khoán (cầu Vĩnh Tuy giai đoạn 2), Nhân Dân và VnEconomy (cầu Trần Hưng Đạo).
+
+        \item[\textbf{[15]}] OpenStreetMap contributors, dữ liệu bản đồ Hà Nội (truy cập 12/2026), giấy phép ODbL; P. Virtanen \textit{et al.}, ``SciPy 1.0,'' \textit{Nature Methods} 17: 261--272, 2020; Q. Huangfu and J. A. J. Hall, ``Parallelizing the Dual Revised Simplex Method,'' \textit{Mathematical Programming Computation} 10: 119--142, 2018 (HiGHS).
+    \end{itemize}
+  \end{frame}
+
+
+\section*{Lời cảm ơn}
+  {\setbeamertemplate{navigation symbols}{}
+    \begin{frame}[plain]
+      \coverpage{%
+        {\Huge\bfseries Cảm ơn!}\\[8pt]
+        {\large\color{myNewColorC!60!white} Câu hỏi \& Thảo luận}%
+      }{%
+        {\small\bfseries\color{myNewColorA} Luồng cực đại: nút thắt và kế hoạch mở rộng mạng giao thông trung tâm Hà Nội}\\[2pt]
+        {\scriptsize\color{black!65} \MonHoc}\\[10pt]
+        {\small \TenNhom}\\[2pt]
+        {\scriptsize\color{black!65} \Nganh \quad$\cdot$\quad \NgayBC}%
+      }
+    \end{frame}
+  }
+
+\end{document}

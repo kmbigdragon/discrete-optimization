@@ -1,0 +1,11 @@
+# Đã chạy thử với Python 3.13 và các phiên bản trong ngoặc
+osmnx>=2.0          # 2.2.0
+geopandas>=1.0      # 1.2.1
+shapely>=2.0        # 2.2.0
+pyproj>=3.6         # 3.8.0
+networkx>=3.2       # 3.7
+numpy>=1.26         # 2.5.3
+pandas>=2.1         # 3.0.6
+scipy>=1.11         # 1.18.1  (maximum_flow method="dinic", milp/HiGHS)
+matplotlib>=3.8     # 3.11.2
+requests>=2.31      # 2.34.2
