@@ -14,6 +14,8 @@ Mô phỏng bằng Python và slide beamer cho đề tài *Áp dụng luồng c�
 
 ```
 main.tex              slide beamer (theo mẫu SPMM26), biên dịch ra main.pdf
+GIAI_THICH_SLIDE.md   giải thích thuật ngữ, ý tưởng và từng trang slide
+HUONG_DAN_THUYET_TRINH.md  kịch bản thuyết trình, phân bổ thời gian, câu hỏi dự kiến
 HUS.png, TCT.png      logo dùng trong slide
 src/
   config.py           mọi tham số: vùng nghiên cứu, năng lực, đơn giá, cầu Trần Hưng Đạo
